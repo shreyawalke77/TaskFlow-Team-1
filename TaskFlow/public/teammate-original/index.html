@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taskflow</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&display=swap');
+:root{--bg:#f3f5fa;--surface:#fff;--ink:#17203a;--muted:#5d6780;--line:#dce1ec;--brand:#3346d3;--nav:#151d3b;color-scheme:light}
+:root[data-theme=dark]{--bg:#10152a;--surface:#1a213b;--ink:#eef0f8;--muted:#a5adc6;--line:#303956;--brand:#7c8cff;--nav:#0b0f20;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif}
+h1{font-size:1.8rem;margin:20px 0 12px}h2{font-size:1.05rem;margin:0 0 10px}
+input,select,textarea,button{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+button{cursor:pointer}button:hover{border-color:var(--brand)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.primary{background:var(--brand);border-color:var(--brand);color:#fff}.danger{color:#d93a3a}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+nav{background:var(--nav);color:#fff;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-size:1.5rem;font-weight:700;padding:0 10px 20px}
+nav a,nav button{color:#cdd3ea;text-decoration:none;padding:9px 12px;border-radius:6px;border:0;background:none;text-align:left}
+nav a.on,nav a:hover{background:var(--brand);color:#fff}nav button{margin-top:auto}
+main{padding:20px 28px;min-width:0}
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header input{flex:1;min-width:180px}
+.stats{display:flex;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+.stats div{flex:1;min-width:130px;padding:16px 20px;color:var(--muted)}
+.stats b{display:block;font-size:2rem;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.board{display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));gap:14px;overflow-x:auto}
+.board section{background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:10px;padding:12px;min-height:320px}
+.card{display:block;width:100%;text-align:left;margin-bottom:8px;border-left:5px solid #8a93a8}
+.card.Critical{border-left-color:#d93a3a}.card.High{border-left-color:#e98a15}.card.Medium{border-left-color:#3b82f6}
+.meta{display:flex;gap:10px;align-items:center;margin-top:8px;font-size:.82rem;color:var(--muted)}
+.meta .avatar{margin-left:auto}.late{color:#d93a3a;font-weight:700}
+.avatar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700}
+.empty,small{color:var(--muted)}
+progress{width:100%;accent-color:var(--brand)}
+.bar{display:grid;grid-template-columns:90px 1fr 24px;gap:10px;align-items:center;margin:8px 0}
+.bar i{height:10px;background:var(--line);border-radius:5px}.bar b{display:block;height:100%;background:var(--brand);border-radius:5px}
+.overlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px}
+.modal,.login form{background:var(--surface);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:10px;width:min(560px,100%)}
+.modal{max-height:92vh;overflow:auto}.modal>*{flex-shrink:0}
+label{display:flex;flex-direction:column;gap:4px;font-weight:500}label.row{flex-direction:row}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--nav)}.login form{max-width:380px}.login h1{margin:0}
+@media(max-width:760px){.shell{grid-template-columns:1fr;grid-template-rows:auto 1fr}nav{flex-direction:row;overflow-x:auto;padding:8px;white-space:nowrap}.brand{display:none}nav button{margin:0}main{padding:14px}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:20px">Loading Taskflow. An internet connection is needed.</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const { useEffect, useState } = React
+const STATUSES = ['To Do', 'In Progress', 'Done']
+const PRIORITIES = ['Critical', 'High', 'Medium', 'Low']
+const day = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA') }
+const t = (id, title, projectId, status, priority, assignee, due) =>
+  ({ id, title, projectId, status, priority, assignee, due: day(due), description: '', subtasks: [], comments: [] })
+const seed = () => ({
+  members: ['Aarav', 'Priya', 'Rohan', 'Sneha'],
+  projects: [{ id: 1, name: 'Website redesign' }, { id: 2, name: 'Mobile app launch' }],
+  tasks: [
+    t(1, 'Design login screen', 1, 'Done', 'High', 'Priya', -3),
+    t(2, 'Build dashboard layout', 1, 'In Progress', 'Critical', 'Aarav', 0),
+    t(3, 'Write API documentation', 1, 'To Do', 'Medium', 'Rohan', 4),
+    t(4, 'Fix navigation on phones', 1, 'To Do', 'High', 'Sneha', -1),
+    t(5, 'Prepare store screenshots', 2, 'To Do', 'Low', 'Priya', 9),
+    t(6, 'Set up push alerts', 2, 'In Progress', 'Medium', 'Rohan', 2)
+  ],
+  activity: ['Sample workspace created']
+})
+
+
+const PAGES = ['Dashboard', 'Board', 'Tasks', 'Projects', 'Team', 'Reports']
+const load = (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f } catch { return f } }
+const late = t => t.status !== 'Done' && t.due && t.due < day(0)
+const pct = list => list.length ? Math.round(list.filter(t => t.status === 'Done').length / list.length * 100) : 0
+
+function useStored(key, initial) {
+  const [v, set] = useState(() => load(key, initial))
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)) } catch {} }, [key, v])
+  return [v, set]
+}
+
+function App() {
+  const [user, setUser] = useStored('tf-user', null)
+  const [db, setDb] = useStored('tf-db', seed())
+  const [dark, setDark] = useStored('tf-dark', false)
+  const [page, setPage] = useState(location.hash.slice(1) || 'Dashboard')
+  const [query, setQuery] = useState('')
+  const [project, setProject] = useState(0)
+  const [priority, setPriority] = useState('')
+  const [editing, setEditing] = useState(null)
+  const [bell, setBell] = useState(false)
+
+  useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
+  useEffect(() => {
+    const h = () => setPage(location.hash.slice(1) || 'Dashboard')
+    addEventListener('hashchange', h)
+    return () => removeEventListener('hashchange', h)
+  }, [])
+
+  if (!user) return <Login onLogin={u => { setUser(u); setDb(d => d.members.includes(u.name) ? d : { ...d, members: [...d.members, u.name] }) }} />
+
+  const leader = user.role === 'Team Leader'
+  const log = (d, msg) => [`${user.name} ${msg}`, ...d.activity].slice(0, 20)
+  const save = task => {
+    setDb(d => {
+      const exists = d.tasks.some(t => t.id === task.id)
+      return { ...d, tasks: exists ? d.tasks.map(t => t.id === task.id ? task : t) : [...d.tasks, task], activity: log(d, `${exists ? 'updated' : 'created'} “${task.title}”`) }
+    })
+    setEditing(null)
+  }
+  const remove = task => { setDb(d => ({ ...d, tasks: d.tasks.filter(t => t.id !== task.id), activity: log(d, `deleted “${task.title}”`) })); setEditing(null) }
+  const move = (id, status) => setDb(d => {
+    const task = d.tasks.find(t => t.id === id)
+    if (!task || task.status === status || (!leader && task.assignee !== user.name)) return d
+    return { ...d, tasks: d.tasks.map(t => t.id === id ? { ...t, status } : t), activity: log(d, `moved “${task.title}” to ${status}`) }
+  })
+  const create = (status = 'To Do') => setEditing({ id: Date.now(), title: '', projectId: project || db.projects[0].id, status, priority: 'Medium', assignee: user.name, due: day(3), description: '', subtasks: [], comments: [] })
+
+  const tasks = db.tasks.filter(t => (!project || t.projectId === project) && (!priority || t.priority === priority) && t.title.toLowerCase().includes(query.toLowerCase()))
+  const alerts = db.tasks.filter(t => t.assignee === user.name && t.status !== 'Done' && t.due && t.due <= day(1))
+  const current = PAGES.includes(page) ? page : 'Dashboard'
+
+  const Card = ({ t }) => (
+    <button className={`card ${t.priority}`} draggable onDragStart={e => e.dataTransfer.setData('id', t.id)} onClick={() => setEditing(t)}>
+      <strong>{t.title}</strong>
+      <span className="meta"><span className="tag">{t.priority}</span><span className={late(t) ? 'late' : ''}>{late(t) ? 'Overdue ' : 'Due '}{t.due}</span><span className="avatar" title={t.assignee}>{t.assignee[0]}</span></span>
+    </button>
+  )
+  const list = items => items.length ? items.map(t => <Card key={t.id} t={t} />) : <p className="empty">No tasks here.</p>
+
+  const bars = (title, keys, field) => (
+    <section className="panel"><h2>{title}</h2>{keys.map(k => {
+      const n = tasks.filter(t => t[field] === k).length
+      return <div className="bar" key={k}><span>{k}</span><i><b style={{ width: `${tasks.length ? n / tasks.length * 100 : 0}%` }} /></i><span>{n}</span></div>
+    })}</section>
+  )
+  const exportCsv = () => {
+    const rows = [['Title', 'Status', 'Priority', 'Assignee', 'Due'], ...tasks.map(t => [t.title, t.status, t.priority, t.assignee, t.due])]
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n')], { type: 'text/csv' }))
+    a.download = 'taskflow-report.csv'
+    a.click()
+  }
+  const addForm = (placeholder, onAdd) => leader && (
+    <form className="row" onSubmit={e => { e.preventDefault(); const v = e.target.name.value.trim(); if (v) onAdd(v); e.target.reset() }}>
+      <input name="name" placeholder={placeholder} required /><button className="primary">Add</button>
+    </form>
+  )
+
+  return (
+    <div className="shell">
+      <nav>
+        <div className="brand">Taskflow</div>
+        {PAGES.map(p => <a key={p} href={`#${p}`} className={p === current ? 'on' : ''}>{p === 'Tasks' ? 'My tasks' : p}</a>)}
+        <button onClick={() => setUser(null)}>Log out</button>
+      </nav>
+      <main>
+        <header>
+          <input type="search" placeholder="Search tasks" value={query} onChange={e => setQuery(e.target.value)} />
+          <select aria-label="Project" value={project} onChange={e => setProject(+e.target.value)}><option value={0}>All projects</option>{db.projects.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+          <select aria-label="Priority" value={priority} onChange={e => setPriority(e.target.value)}><option value="">All priorities</option>{PRIORITIES.map(p => <option key={p}>{p}</option>)}</select>
+          <button onClick={() => setDark(!dark)}>{dark ? 'Light' : 'Dark'} mode</button>
+          <button onClick={() => setBell(!bell)} aria-expanded={bell}>Alerts ({alerts.length})</button>
+          {leader && <button className="primary" onClick={() => create()}>New task</button>}
+        </header>
+        {bell && <section className="panel"><h2>Due soon and overdue</h2>{list(alerts)}</section>}
+        <h1>{current === 'Tasks' ? 'My tasks' : current}</h1>
+        {current === 'Dashboard' && <>
+          <p>Hello {user.name}, you are signed in as {user.role}.</p>
+          <div className="stats">{[['Total tasks', tasks.length], ['In progress', tasks.filter(t => t.status === 'In Progress').length], ['Overdue', tasks.filter(late).length], ['Completed', `${pct(tasks)}%`]].map(([l, v]) => <div key={l}><b>{v}</b>{l}</div>)}</div>
+          <div className="two">
+            <section className="panel"><h2>Upcoming deadlines</h2>{list(tasks.filter(t => t.status !== 'Done').sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4))}</section>
+            <section className="panel"><h2>Recent activity</h2><ul>{db.activity.slice(0, 8).map((a, i) => <li key={i}>{a}</li>)}</ul></section>
+          </div>
+        </>}
+        {current === 'Board' && <div className="board">{STATUSES.map(s => (
+          <section key={s} onDragOver={e => e.preventDefault()} onDrop={e => move(+e.dataTransfer.getData('id'), s)}>
+            <h2>{s} <small>{tasks.filter(t => t.status === s).length}</small></h2>
+            {list(tasks.filter(t => t.status === s))}
+            {leader && <button onClick={() => create(s)}>Add task</button>}
+          </section>))}</div>}
+        {current === 'Tasks' && <div className="stack">{list(tasks.filter(t => t.assignee === user.name))}</div>}
+        {current === 'Projects' && <>
+          {addForm('New project name', name => setDb(d => ({ ...d, projects: [...d.projects, { id: Date.now(), name }] })))}
+          <div className="two">{db.projects.map(p => { const own = db.tasks.filter(t => t.projectId === p.id); return (
+            <section className="panel" key={p.id}><h2>{p.name}</h2><progress max="100" value={pct(own)} /><p>{pct(own)}% done, {own.length} tasks</p><button onClick={() => { setProject(p.id); location.hash = 'Board' }}>Open board</button></section>) })}</div>
+        </>}
+        {current === 'Team' && <>
+          {addForm('New member name', name => setDb(d => d.members.includes(name) ? d : { ...d, members: [...d.members, name] }))}
+          <div className="two">{db.members.map(m => <section className="panel row" key={m}><span className="avatar">{m[0]}</span><strong>{m}</strong><span>{db.tasks.filter(t => t.assignee === m && t.status !== 'Done').length} open tasks</span></section>)}</div>
+        </>}
+        {current === 'Reports' && <>
+          <button onClick={exportCsv}>Export CSV</button>
+          <div className="two">{bars('By status', STATUSES, 'status')}{bars('By priority', PRIORITIES, 'priority')}{bars('Workload by member', db.members, 'assignee')}</div>
+        </>}
+      </main>
+      {editing && <TaskModal key={editing.id} task={editing} db={db} user={user} leader={leader} onSave={save} onDelete={remove} onClose={() => setEditing(null)} />}
+    </div>
+  )
+}
+
+function Login({ onLogin }) {
+  return (
+    <div className="login">
+      <form onSubmit={e => { e.preventDefault(); const f = e.target; const name = f.name.value.trim(); if (name) onLogin({ name, role: f.role.value }) }}>
+        <h1>Taskflow</h1><p>See who is doing what, and what is due.</p>
+        <label>Name<input name="name" required /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <label>Password<input name="password" type="password" minLength="6" required /></label>
+        <label>Role<select name="role"><option>Team Leader</option><option>Team Member</option></select></label>
+        <button className="primary">Log in</button>
+        <small>Demo login: any valid details work.</small>
+      </form>
+    </div>
+  )
+}
+
+function TaskModal({ task, db, user, leader, onSave, onDelete, onClose }) {
+  const [t, setT] = useState(task)
+  const [sub, setSub] = useState('')
+  const [note, setNote] = useState('')
+  const set = (k, v) => setT(x => ({ ...x, [k]: v }))
+  const canStatus = leader || t.assignee === user.name
+  useEffect(() => {
+    const k = e => e.key === 'Escape' && onClose()
+    addEventListener('keydown', k)
+    return () => removeEventListener('keydown', k)
+  }, [onClose])
+  const pick = (label, key, options, disabled) => <label>{label}<select value={t[key]} disabled={disabled} onChange={e => set(key, key === 'projectId' ? +e.target.value : e.target.value)}>{options.map(o => <option key={o.id ?? o} value={o.id ?? o}>{o.name ?? o}</option>)}</select></label>
+  return (
+    <div className="overlay" onMouseDown={e => e.target === e.currentTarget && onClose()}>
+      <form className="modal" role="dialog" aria-modal="true" onSubmit={e => { e.preventDefault(); if (t.title.trim()) onSave(t) }}>
+        <label>Title<input autoFocus required value={t.title} disabled={!leader} onChange={e => set('title', e.target.value)} /></label>
+        <label>Description<textarea rows="3" value={t.description} disabled={!leader} onChange={e => set('description', e.target.value)} /></label>
+        <div className="grid">
+          {pick('Project', 'projectId', db.projects, !leader)}
+          {pick('Status', 'status', STATUSES, !canStatus)}
+          {pick('Priority', 'priority', PRIORITIES, !leader)}
+          {pick('Assignee', 'assignee', db.members, !leader)}
+          <label>Due date<input type="date" required value={t.due} disabled={!leader} onChange={e => set('due', e.target.value)} /></label>
+        </div>
+        <h2>Subtasks</h2>
+        {t.subtasks.map((s, i) => <label className="row" key={i}><input type="checkbox" checked={s.done} disabled={!canStatus} onChange={() => set('subtasks', t.subtasks.map((x, j) => j === i ? { ...x, done: !x.done } : x))} />{s.title}</label>)}
+        {canStatus && <div className="row"><input placeholder="Add a subtask" value={sub} onChange={e => setSub(e.target.value)} /><button type="button" onClick={() => { if (sub.trim()) { set('subtasks', [...t.subtasks, { title: sub.trim(), done: false }]); setSub('') } }}>Add</button></div>}
+        <h2>Comments</h2>
+        {t.comments.map((c, i) => <p key={i}><strong>{c.by}:</strong> {c.text}</p>)}
+        <div className="row"><input placeholder="Write a comment" value={note} onChange={e => setNote(e.target.value)} /><button type="button" onClick={() => { if (note.trim()) { set('comments', [...t.comments, { by: user.name, text: note.trim() }]); setNote('') } }}>Post</button></div>
+        <div className="row">
+          <button className="primary">Save task</button><button type="button" onClick={onClose}>Cancel</button>
+          {leader && db.tasks.some(x => x.id === t.id) && <button type="button" className="danger" onClick={() => confirm('Delete this task?') && onDelete(t)}>Delete</button>}
+        </div>
+      </form>
+    </div>
+  )
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />)
+</script>
+</body>
+</html>
