@@ -1,5 +1,4 @@
 
-
 .projects-overview {
   display: flex;
   align-items: center;
@@ -7,18 +6,21 @@
   gap: 15px;
   flex-wrap: wrap;
   padding: 20px;
-  margin: 10px 0 22px;
+  margin: 10px 0 18px;
   background: #ffffff;
   border: 1px solid #e5e8f0;
   border-radius: 12px;
 }
 
-.projects-overview h2 {
+.projects-overview h2,
+.section-heading h2 {
   margin: 0;
   font-size: 18px;
+  color: #151d3b;
 }
 
-.projects-overview p {
+.projects-overview p,
+.section-heading p {
   margin: 6px 0 0;
   color: #788096;
   font-size: 13px;
@@ -33,9 +35,168 @@
   font-weight: 700;
 }
 
+/* Summary Cards */
+
+.project-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.summary-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e5e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(25, 35, 70, 0.04);
+}
+
+.summary-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.summary-icon.purple {
+  background: #eef0ff;
+  color: #3346d3;
+}
+
+.summary-icon.blue {
+  background: #e0f2fe;
+  color: #0284c7;
+}
+
+.summary-icon.green {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.summary-icon.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.summary-card p {
+  margin: 0 0 7px;
+  color: #788096;
+  font-size: 12px;
+}
+
+.summary-card h2 {
+  margin: 0;
+  color: #151d3b;
+  font-size: 24px;
+}
+
+/* Task Overview */
+
+.task-overview-section {
+  padding: 22px;
+  margin-bottom: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e8f0;
+  border-radius: 12px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.task-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.task-overview-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #f8f9fc;
+  border-radius: 9px;
+}
+
+.task-overview-item p {
+  margin: 0 0 5px;
+  color: #788096;
+  font-size: 13px;
+}
+
+.task-overview-item h3 {
+  margin: 0;
+  color: #151d3b;
+  font-size: 21px;
+}
+
+.task-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.todo-dot {
+  background: #94a3b8;
+}
+
+.progress-dot {
+  background: #3b82f6;
+}
+
+.completed-dot {
+  background: #22c55e;
+}
+
+/* Search and Filter */
+
+.project-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.project-search,
+.project-filter {
+  padding: 12px 14px;
+  border: 1px solid #e0e4ed;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #151d3b;
+  font-size: 13px;
+  outline: none;
+}
+
+.project-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.project-search:focus,
+.project-filter:focus {
+  border-color: #4658df;
+}
+
+.project-filter {
+  min-width: 160px;
+  cursor: pointer;
+}
+
+/* Project Cards */
+
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 18px;
 }
 
@@ -72,9 +233,22 @@
 }
 
 .project-label {
-  color: #21834a;
-  font-size: 10px;
-  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #e8edff;
+  color: #3546c8;
+}
+
+.project-label.completed {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.project-label.not-started {
+  background: #f1f5f9;
+  color: #64748b;
 }
 
 .project-card h3 {
@@ -90,6 +264,8 @@
   font-size: 12px;
   line-height: 1.6;
 }
+
+/* Progress Bar */
 
 .project-progress-info {
   display: flex;
@@ -114,7 +290,47 @@
   height: 100%;
   background: #4658df;
   border-radius: 10px;
+  transition: width 0.3s ease;
 }
+
+/* Task Counts */
+
+.project-task-count {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  color: #64748b;
+  margin: 16px 0;
+}
+
+/* Individual Project Task Status */
+
+.project-status-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 15px;
+  margin-top: 15px;
+  background: #f8f9fc;
+  border-radius: 9px;
+}
+
+.project-status-breakdown div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.project-status-breakdown strong {
+  margin-left: auto;
+  color: #151d3b;
+  font-size: 13px;
+}
+
+/* View Board Button */
 
 .project-view-button {
   width: 100%;
@@ -133,15 +349,46 @@
   background: #2638bd;
 }
 
+/* Empty Message */
+
 .project-empty {
   padding: 30px;
   text-align: center;
   color: #788096;
   background: #ffffff;
+  border: 1px solid #e5e8f0;
   border-radius: 10px;
 }
 
+/* Responsive Design */
+
+@media (max-width: 900px) {
+  .project-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 600px) {
+  .project-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .task-overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-controls {
+    flex-direction: column;
+  }
+
+  .project-filter {
+    width: 100%;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
   .projects-overview {
     align-items: flex-start;
     flex-direction: column;

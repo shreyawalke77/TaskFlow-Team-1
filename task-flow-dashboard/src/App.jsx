@@ -47,9 +47,11 @@ export default function App() {
   if (openedPage === 'Team') {
     return <Team user={user} onLogout={logout} onOpenPage={setOpenedPage} />
   }
-  if (openedPage === 'Projects') {
+ if (openedPage === 'Projects') {
   return (
     <Projects
+      user={user}
+      onLogout={logout}
       onOpenPage={setOpenedPage}
     />
   )
