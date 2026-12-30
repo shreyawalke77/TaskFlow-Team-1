@@ -1,4 +1,3 @@
-
 .my-tasks-summary {
   display: flex;
   align-items: center;
@@ -11,7 +10,8 @@
   border-radius: 8px;
 }
 
-.my-tasks-summary h2 {
+.my-tasks-summary h2,
+.my-task-section .panel-heading h2 {
   margin: 0;
   font-size: 17px;
 }
@@ -63,17 +63,49 @@
   margin-bottom: 14px;
 }
 
-.my-task-section .panel-heading h2 {
-  margin: 0;
-  font-size: 17px;
-}
-
 .my-task-section .panel-heading p {
   margin: 4px 0 0;
   font-size: 11px;
   opacity: .72;
 }
 
+/* Search आणि Filter */
+.task-search,
+.task-filter {
+  box-sizing: border-box;
+  height: 42px;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 1px solid #dce1eb;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #151d3b;
+  font-size: 14px;
+  outline: none;
+}
+
+.task-search {
+  width: 260px;
+  max-width: 100%;
+  margin-right: 10px;
+}
+
+.task-filter {
+  min-width: 150px;
+  cursor: pointer;
+}
+
+.task-search:focus,
+.task-filter:focus {
+  border-color: #3546c8;
+  box-shadow: 0 0 0 3px rgba(53, 70, 200, 0.1);
+}
+
+.task-search::placeholder {
+  color: #9299a9;
+}
+
+/* Task cards */
 .my-task-list {
   display: flex;
   flex-wrap: wrap;
@@ -89,7 +121,7 @@
   border: 1px solid currentColor;
   border-radius: 8px;
   transition: transform 160ms ease;
-  animation: fade-up 350ms ease both;
+  animation: fade-up 350ms ease backwards;
 }
 
 .my-task-card:hover {
@@ -108,6 +140,7 @@
 .my-task-card h3 {
   margin: 0;
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .task-status,
@@ -124,14 +157,22 @@
   color: #3346d3;
 }
 
-.task-status.in-progress {
+.task-status.in-progress,
+.task-priority.medium {
   background: #fff2d9;
   color: #a66b00;
 }
 
-.task-status.done {
+.task-status.done,
+.task-priority.low {
   background: #e2f5e9;
   color: #21834a;
+}
+
+.task-priority.high,
+.task-priority.critical {
+  background: #fde8e8;
+  color: #c03939;
 }
 
 .my-task-details {
@@ -139,7 +180,7 @@
   flex-direction: column;
   gap: 11px;
   padding-top: 13px;
-  border-top: 1px solid currentColor;
+  border-top: 1px solid #e5e7eb;
 }
 
 .my-task-details p {
@@ -150,22 +191,6 @@
   gap: 8px;
   margin: 0;
   font-size: 12px;
-}
-
-.task-priority.low {
-  background: #e2f5e9;
-  color: #21834a;
-}
-
-.task-priority.medium {
-  background: #fff2d9;
-  color: #a66b00;
-}
-
-.task-priority.high,
-.task-priority.critical {
-  background: #fde8e8;
-  color: #c03939;
 }
 
 .task-overdue {
@@ -193,17 +218,86 @@
   opacity: .72;
 }
 
+.my-task-section {
+  margin-bottom: 28px;
+}
+
+
+.my-tasks-summary,
+.my-task-stat,
+.my-task-card,
+.my-task-empty {
+  border-color: #dce1eb !important;
+  background-color: #ffffff !important;
+}
+.task-clear {
+  min-width: 90px;
+  margin-left: 10px;
+}
+
+@media (max-width: 720px) {
+  .task-clear {
+    margin-left: 0;
+  }
+}
+
 @media (max-width: 720px) {
   .my-tasks-summary {
     align-items: flex-start;
     flex-direction: column;
   }
 
-  .my-task-stat {
-    flex-basis: 100%;
-  }
-
+  .my-task-stat,
   .my-task-card {
     flex-basis: 100%;
   }
+
+  .task-search,
+  .task-filter {
+    width: 100%;
+    margin-right: 0;
+  }
+}
+
+.dashboard-main {
+  background-color: #eef1fb;
+}
+
+.my-tasks-summary {
+  background: linear-gradient(135deg, #3546c8, #5b6be0) !important;
+  border-color: transparent !important;
+  color: #ffffff;
+}
+
+.my-tasks-summary h2,
+.my-tasks-summary p {
+  color: #ffffff;
+}
+
+.task-count {
+  background-color: #ffffff !important;
+  color: #3546c8 !important;
+}
+
+
+.my-task-stat {
+  border-top: 4px solid #3546c8 !important;
+}
+
+.my-task-stat:nth-child(2) {
+  border-top-color: #e69a00 !important;
+}
+
+.my-task-stat:nth-child(3) {
+  border-top-color: #21834a !important;
+}
+
+.my-task-stat:nth-child(4) {
+  border-top-color: #c03939 !important;
+}
+
+
+.my-task-card {
+  border-left: 4px solid #3546c8 !important;
+  box-shadow: 0 6px 16px rgba(22, 29, 59, 0.08) !important;
 }
