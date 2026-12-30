@@ -20,6 +20,8 @@ function initials(name = '') {
 
 export default function MyTasks({ user, onLogout, onOpenPage }) {
   const [workspace, setWorkspace] = useState(readWorkspace)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [ststusFilter, setStatusFilter] = useState('All')
   const today = todayValue()
 
   useEffect(() => {
@@ -42,6 +44,14 @@ export default function MyTasks({ user, onLogout, onOpenPage }) {
 
   const completed = myTasks.filter(task => task.status === 'Done').length
   const pending = myTasks.filter(task => task.status !== 'Done').length
+  const overdue = myTasks.filter(
+  task => task.due && task.due < today && task.status !== 'Done'
+).length
+  const filteredTasks = myTasks.filter(task => task.title.toLowerCase().includes(searchTerm.toLowerCase()) && (ststusFilter === 'All' || task.status === setStatusFilter)
+  )
+  filteredTasks.sort((a, b) =>
+  (a.due || '9999').localeCompare(b.due || '9999')
+)
 
   const dateLabel = new Intl.DateTimeFormat('en-IN', {
     weekday: 'long',
@@ -151,6 +161,10 @@ export default function MyTasks({ user, onLogout, onOpenPage }) {
             <span>Completed Tasks</span>
             <strong>{completed}</strong>
           </article>
+          <article className="my-task-stat" style={{ borderColor: theme.border, backgroundColor: theme.page, boxShadow: theme.shadow }}>
+  <span>Overdue Tasks</span>
+  <strong>{overdue}</strong>
+</article>
         </section>
 
         <section className="my-task-section">
@@ -158,12 +172,30 @@ export default function MyTasks({ user, onLogout, onOpenPage }) {
             <div>
               <h2>Assigned Tasks</h2>
               <p>All tasks assigned to you</p>
+              <input type='text' className='task-search' placeholder='Search tasks by title...' value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+              <select className='task-filter' value={ststusFilter} onChange={e => setStatusFilter(e.target.value)}>
+                <option value="All">All</option>
+                {[...new Set(myTasks.map(task => task.status))].map(status => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+              <button
+  type="button"
+  className="task-filter task-clear"
+  onClick={() => {
+    setSearchTerm('')
+    setStatusFilter('All')
+  }}
+>
+  Clear
+</button>
             </div>
           </div>
 
-          {myTasks.length > 0 ? (
+
+          {filteredTasks.length > 0 ? (
             <div className="my-task-list">
-              {myTasks.map(task => (
+              {filteredTasks.map(task => (
                 <article
                   className="my-task-card"
                   key={task.id}
@@ -202,8 +234,8 @@ export default function MyTasks({ user, onLogout, onOpenPage }) {
             </div>
           ) : (
             <div className="my-task-empty" style={{ borderColor: theme.border, backgroundColor: theme.page }}>
-              <h3>No tasks assigned yet</h3>
-              <p>No tasks assigned to you yet. Your assigned tasks will appear here.</p>
+              <h3>{myTasks.length === 0 ? 'No tasks assigned yet' : 'No matching tasks'}</h3>
+              <p>{myTasks.length === 0 ? 'Try assigned tasks will appear here.' : 'Try different search or filter.'}</p>
             </div>
           )}
         </section>
