@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react'
-import { readWorkspace } from './data.js'
+import { readWorkspace, todayValue,formatDate } from './data.js'
 import { theme } from './theme.js'
 import './MyTasks.css'
 import './Projects.css'
@@ -53,15 +53,18 @@ export default function Projects({ user, onLogout, onOpenPage }) {
 
   const getProjectCounts = (projectId) => {
     const projectTasks = getProjectTasks(projectId)
+    const openTasks = projectTasks.filter(task => task.status !== 'Done')
 
     return {
       total: projectTasks.length,
       todo: projectTasks.filter(task => task.status === 'To Do').length,
       inProgress: projectTasks.filter(task => task.status === 'In Progress').length,
-      completed: projectTasks.filter(task => task.status === 'Done').length
+      completed: projectTasks.filter(task => task.status === 'Done').length,
+      overdue: openTasks.filter(task => task.due && task.due < todayValue()).length,
+      members: [...new Set(projectTasks.map(task => task.assignee).filter(Boolean))],
+      nextDue: openTasks.map(task => task.due).filter(due => due && due >= todayValue()).sort()[0]
     }
   }
-
   const getStatus = (counts) => {
     if (counts.total > 0 && counts.completed === counts.total) {
       return 'Completed'
@@ -105,6 +108,7 @@ export default function Projects({ user, onLogout, onOpenPage }) {
 
     return matchesSearch && matchesStatus
   })
+  
 
   const getDescription = (name) => {
     if (name === 'Website redesign') {
@@ -262,6 +266,13 @@ export default function Projects({ user, onLogout, onOpenPage }) {
               <h2>{tasks.length}</h2>
             </div>
           </article>
+          <article className="summary-card">
+  <div className="summary-icon red">O</div>
+  <div>
+    <p>Overdue Tasks</p>
+    <h2>{projectDetails.reduce((sum, project) => sum + project.counts.overdue, 0)}</h2>
+  </div>
+</article>
         </section>
 
         {/* Task Overview */}
@@ -331,6 +342,16 @@ export default function Projects({ user, onLogout, onOpenPage }) {
               <option value="Completed">Completed</option>
               <option value="Not Started">Not Started</option>
             </select>
+            <button
+  type="button"
+  className="project-clear"
+  onClick={() => {
+    setSearch('')
+    setStatusFilter('All')
+  }}
+>
+  Clear
+</button>
           </div>
 
           {/* Project Cards */}
@@ -367,7 +388,11 @@ export default function Projects({ user, onLogout, onOpenPage }) {
                   <span>{project.counts.total} Total Tasks</span>
                   <span>{project.counts.completed} Completed</span>
                   <span>{project.counts.total - project.counts.completed} Remaining</span>
+                  {project.counts.overdue > 0 && (
+                    <span className="project-overdue">{project.counts.overdue} Overdue</span>
+                  )}
                 </div>
+
 
                 <div className="project-status-breakdown">
                   <div>
@@ -388,7 +413,10 @@ export default function Projects({ user, onLogout, onOpenPage }) {
                     <strong>{project.counts.completed}</strong>
                   </div>
                 </div>
-
+<div className="project-extra">
+  <p>Team: <strong>{project.counts.members.join(', ') || 'Not assigned'}</strong></p>
+  <p>Next deadline: <strong>{project.counts.nextDue ? formatDate(project.counts.nextDue) : 'None'}</strong></p>
+</div>
                 <button
                   className="project-view-button"
                   onClick={() => onOpenPage('Board')}
